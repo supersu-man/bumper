@@ -19,17 +19,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.{ts,html,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,css}\"",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.electron.json",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "src/**/*.{ts,html}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "src/**/*.css": [
-      "prettier --write"
-    ]
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.electron.json"
   },
   "private": true,
   "dependencies": {
@@ -57,8 +47,6 @@
     "electron-builder": "^26.4.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0"
