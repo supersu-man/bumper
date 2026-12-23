@@ -28,21 +28,29 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Package Electron
         if: ${{ steps.regex-match.outputs.match == '' }}
         env: 
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          npm i
-          npm run electron-package
+        run: npm run electron-package
 
       - name: Package and Publish Electron
         if: ${{ steps.regex-match.outputs.match != '' }}
         env: 
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          npm i
-          npm run electron-publish
+        run: npm run electron-publish
 
       - name: Build Changelog
         if: ${{ steps.regex-match.outputs.match != '' }}

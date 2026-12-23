@@ -2,12 +2,12 @@ export const WINDOW_CONFIG = {
   MAIN: {
     height: 600,
     width: 1000,
-    title: "Bumper",
+    title: 'Bumper',
   },
   UPDATE: {
     height: 180,
     width: 500,
-    title: "Update found",
+    title: 'Update found',
     resizable: false,
     closable: false,
   },

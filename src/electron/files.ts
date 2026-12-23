@@ -4,15 +4,15 @@ import { app } from 'electron';
 import { FolderPath, VersionFile } from './interfaces';
 import { ProjectType, FileType } from './enums';
 
-const pathsFilePath = path.join(app.getPath("userData"), "paths.json");
+const pathsFilePath = path.join(app.getPath('userData'), 'paths.json');
 
 export const fileOperations = {
   getFolderPaths: (): FolderPath[] => {
     if (!fs.existsSync(pathsFilePath)) {
-      fs.writeFileSync(pathsFilePath, "[]");
+      fs.writeFileSync(pathsFilePath, '[]');
     }
     const jsonString = fs.readFileSync(pathsFilePath, 'utf8');
-    return JSON.parse(jsonString || "[]") as FolderPath[];
+    return JSON.parse(jsonString || '[]') as FolderPath[];
   },
 
   writeFolderPaths: (folderPaths: FolderPath[]): void => {
@@ -53,7 +53,12 @@ export const fileOperations = {
     const myPackage = path.join(projectPath, FileType.Package);
     const myPackageLock = path.join(projectPath, FileType.PackageLock);
 
-    return fs.existsSync(gradle) || fs.existsSync(gradleKt) || fs.existsSync(myPackage) || fs.existsSync(myPackageLock);
+    return (
+      fs.existsSync(gradle) ||
+      fs.existsSync(gradleKt) ||
+      fs.existsSync(myPackage) ||
+      fs.existsSync(myPackageLock)
+    );
   },
 
   createFolderPath: (projectPath: string): FolderPath | null => {
@@ -65,11 +70,21 @@ export const fileOperations = {
     const baseName = path.basename(projectPath);
 
     if (fs.existsSync(gradle)) {
-      return { name: baseName, path: projectPath, type: ProjectType.Gradle, files: [{ path: gradle, type: FileType.Gradle }] };
+      return {
+        name: baseName,
+        path: projectPath,
+        type: ProjectType.Gradle,
+        files: [{ path: gradle, type: FileType.Gradle }],
+      };
     }
 
     if (fs.existsSync(gradleKt)) {
-      return { name: baseName, path: projectPath, type: ProjectType.Gradle, files: [{ path: gradleKt, type: FileType.GradleKotlin }] };
+      return {
+        name: baseName,
+        path: projectPath,
+        type: ProjectType.Gradle,
+        files: [{ path: gradleKt, type: FileType.GradleKotlin }],
+      };
     }
 
     if (fs.existsSync(myPackage) && fs.existsSync(myPackageLock)) {

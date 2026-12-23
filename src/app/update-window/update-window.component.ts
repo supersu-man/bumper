@@ -5,19 +5,16 @@ import { ProgressBarModule } from 'primeng/progressbar';
   selector: 'app-update-window',
   imports: [ProgressBarModule],
   templateUrl: './update-window.component.html',
-  styles: ``
+  styles: ``,
 })
 export class UpdateWindowComponent implements OnInit {
-
   progress = signal(0);
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
-    (window as any).api.onUpdateProgress((progress: number) => {
+    window.api.onUpdateProgress((progress: number) => {
       this.progress.set(parseFloat(progress.toFixed(2)));
-    })
+    });
   }
-
-
 }

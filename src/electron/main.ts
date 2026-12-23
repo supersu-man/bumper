@@ -25,4 +25,3 @@ app.on('activate', () => {
     WindowManager.createMainWindow();
   }
 });
-

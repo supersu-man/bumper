@@ -14,7 +14,22 @@
     "angular-build": "ng build --base-href",
     "electron-build": "tsc --project tsconfig.electron.json",
     "electron-package": "npm run angular-build && npm run electron-build && npx electron-builder --publish never",
-    "electron-publish": "npm run angular-build && npm run electron-build && npx electron-builder --publish always"
+    "electron-publish": "npm run angular-build && npm run electron-build && npx electron-builder --publish always",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css}\"",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.electron.json",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,html}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "src/**/*.css": [
+      "prettier --write"
+    ]
   },
   "private": true,
   "dependencies": {
@@ -36,9 +51,17 @@
     "@angular/build": "^21.1.0",
     "@angular/cli": "^21.1.0",
     "@angular/compiler-cli": "^21.1.0",
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.9.0",
     "electron": "^40.0.0",
     "electron-builder": "^26.4.0",
-    "typescript": "~5.9.3"
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0"
   },
   "build": {
     "appId": "dev.sumanth.bumper",

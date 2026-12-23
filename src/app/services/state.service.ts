@@ -2,12 +2,10 @@ import { Injectable, signal } from '@angular/core';
 import { BumpType } from '../../electron/enums';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StateService {
-
-  constructor() { }
+  constructor() {}
 
   bump_type = signal(BumpType.Patch);
-
 }

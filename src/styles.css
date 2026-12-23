@@ -1,17 +1,18 @@
-@import "primeicons/primeicons.css";
+@import 'primeicons/primeicons.css';
 
 @font-face {
-	font-family: Rubik;
-	src: url(assets/Rubik.ttf);
+  font-family: Rubik;
+  src: url(assets/Rubik.ttf);
 }
 
-html, body {
-    height: 100%;
-    margin: 0px;
-    font-size: 14px;
-	font-family: Rubik;
+html,
+body {
+  height: 100%;
+  margin: 0px;
+  font-size: 14px;
+  font-family: Rubik;
 }
 
 .p-toast .p-toast-message .p-toast-message-content .p-icon {
-    width: 1rem;
+  width: 1rem;
 }

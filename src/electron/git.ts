@@ -2,7 +2,10 @@ import { execSync } from 'child_process';
 
 export const gitOperations = {
   getStatus: (projectPath: string): number => {
-    const status = execSync('git status --porcelain', { cwd: projectPath, encoding: 'utf8' }).trim();
+    const status = execSync('git status --porcelain', {
+      cwd: projectPath,
+      encoding: 'utf8',
+    }).trim();
     if (status.length > 0) return 1;
 
     const st = execSync('git status -uno', { cwd: projectPath, encoding: 'utf8' });
@@ -23,8 +26,14 @@ export const gitOperations = {
   },
 
   revertRelease: (projectPath: string): void => {
-    const latestTag = execSync('git describe --tags --abbrev=0', { cwd: projectPath, encoding: 'utf8' });
-    const latestCommitMessage = execSync('git log -1 --pretty=%s', { cwd: projectPath, encoding: 'utf8' });
+    const latestTag = execSync('git describe --tags --abbrev=0', {
+      cwd: projectPath,
+      encoding: 'utf8',
+    });
+    const latestCommitMessage = execSync('git log -1 --pretty=%s', {
+      cwd: projectPath,
+      encoding: 'utf8',
+    });
 
     if (latestTag !== latestCommitMessage) return;
 

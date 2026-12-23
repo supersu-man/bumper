@@ -43,7 +43,9 @@ export const setupIpcHandlers = (): void => {
 
   ipcMain.handle(IpcChannel.DeletePath, (_event, projectPath: string) => {
     let projectsPaths = fileOperations.getFolderPaths();
-    projectsPaths = projectsPaths.filter((folderPath: FolderPath) => folderPath.path !== projectPath);
+    projectsPaths = projectsPaths.filter(
+      (folderPath: FolderPath) => folderPath.path !== projectPath
+    );
     fileOperations.writeFolderPaths(projectsPaths);
     return 'success';
   });
@@ -69,7 +71,7 @@ export const setupIpcHandlers = (): void => {
   ipcMain.handle(IpcChannel.GitStatus, (_event, projectPath: string) => {
     try {
       return gitOperations.getStatus(projectPath);
-    } catch (error) {
+    } catch {
       return GIT_STATUS_CODES.UNCOMMITTED_CHANGES;
     }
   });
