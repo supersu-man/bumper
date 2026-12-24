@@ -40,6 +40,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Test
+        run: npm test
+
       - name: Package and Publish Electron
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

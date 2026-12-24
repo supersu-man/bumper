@@ -5,8 +5,14 @@ import { FormsModule } from '@angular/forms';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MessageService } from 'primeng/api';
 import { BumpType, FileType } from '../../electron/enums';
-import { Regex } from '../constants/regex';
 import { FolderPath, Version, VersionFile } from '../../electron/interfaces';
+import {
+  bumpVersion,
+  extractGradleVersions,
+  extractPackageVersion,
+  replaceGradleVersions,
+  replacePackageVersion,
+} from '../utils/version';
 
 @Component({
   selector: 'app-home',
@@ -96,37 +102,29 @@ export class HomeComponent implements OnInit {
 
     this.versionFiles.set(versionFiles);
 
-    if (this.versionFiles()[0].type === FileType.Gradle) {
-      const currentVersionName = Regex.VersionNameGradle.exec(
-        this.versionFiles()[0].content
-      )?.[0] as string;
-      const currentVersionCode = Regex.VersionCodeGradle.exec(
-        this.versionFiles()[0].content
-      )?.[0] as string;
+    if (
+      this.versionFiles()[0].type === FileType.Gradle ||
+      this.versionFiles()[0].type === FileType.GradleKotlin
+    ) {
+      const file = this.versionFiles()[0];
+      const extracted = extractGradleVersions(
+        file.content,
+        file.type as FileType.Gradle | FileType.GradleKotlin
+      );
+      if (!extracted) {
+        return this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not parse version from Gradle file',
+        });
+      }
       this.versionCode.set({
-        current: currentVersionCode,
-        new: Number(currentVersionCode) + 1 + '',
+        current: extracted.versionCode,
+        new: `${Number(extracted.versionCode) + 1}`,
       });
       this.versionName.set({
-        current: currentVersionName,
-        new: this.bumpversion(currentVersionName, this.selectedBumpOption()),
-      });
-    }
-
-    if (this.versionFiles()[0].type === FileType.GradleKotlin) {
-      const currentVersionName = Regex.VersionNameKotlin.exec(
-        this.versionFiles()[0].content
-      )?.[0] as string;
-      const currentVersionCode = Regex.VersionCodeKotlin.exec(
-        this.versionFiles()[0].content
-      )?.[0] as string;
-      this.versionCode.set({
-        current: currentVersionCode,
-        new: Number(currentVersionCode) + 1 + '',
-      });
-      this.versionName.set({
-        current: currentVersionName,
-        new: this.bumpversion(currentVersionName, this.selectedBumpOption()),
+        current: extracted.versionName,
+        new: bumpVersion(extracted.versionName, this.selectedBumpOption()),
       });
     }
 
@@ -134,10 +132,17 @@ export class HomeComponent implements OnInit {
       this.versionFiles()[0].type === FileType.Package &&
       this.versionFiles()[1].type === FileType.PackageLock
     ) {
-      const currentVersion = Regex.VersionRegex.exec(this.versionFiles()[0].content)?.[0] as string;
+      const currentVersion = extractPackageVersion(this.versionFiles()[0].content);
+      if (!currentVersion) {
+        return this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not parse version from package.json',
+        });
+      }
       this.version.set({
         current: currentVersion,
-        new: this.bumpversion(currentVersion, this.selectedBumpOption()),
+        new: bumpVersion(currentVersion, this.selectedBumpOption()),
       });
     }
   };
@@ -148,21 +153,6 @@ export class HomeComponent implements OnInit {
     await window.api.revertRelease(selected.path);
   };
 
-  bumpversion = (version: string, bumpType: BumpType) => {
-    const ar = version.split('.');
-    if (ar.length === 3) {
-      if (bumpType === BumpType.Major) return Number(ar[0]) + 1 + '.0.0';
-      if (bumpType === BumpType.Minor) return ar[0] + '.' + (Number.parseInt(ar[1]) + 1) + '.0';
-      if (bumpType === BumpType.Patch)
-        return ar[0] + '.' + ar[1] + '.' + (Number.parseInt(ar[2]) + 1);
-    } else if (ar.length === 2) {
-      if (bumpType === BumpType.Major) return Number.parseInt(ar[0]) + 1 + '.0';
-      if (bumpType === BumpType.Minor || bumpType === BumpType.Patch)
-        return ar[0] + '.' + (Number.parseInt(ar[1]) + 1);
-    }
-    return '';
-  };
-
   bumpProject = async () => {
     const selected = this.selectedFolderPath();
     if (!selected) return;
@@ -171,23 +161,20 @@ export class HomeComponent implements OnInit {
     const versionCode = this.versionCode();
     const version = this.version();
 
-    if (this.versionFiles()[0].type === FileType.Gradle && versionName && versionCode) {
-      let newContent = this.versionFiles()[0].content.replace(
-        Regex.VersionNameGradle,
-        versionName.new
+    if (
+      (this.versionFiles()[0].type === FileType.Gradle ||
+        this.versionFiles()[0].type === FileType.GradleKotlin) &&
+      versionName &&
+      versionCode
+    ) {
+      const file = this.versionFiles()[0];
+      const newContent = replaceGradleVersions(
+        file.content,
+        file.type as FileType.Gradle | FileType.GradleKotlin,
+        versionName.new,
+        versionCode.new
       );
-      newContent = newContent.replace(Regex.VersionCodeGradle, versionCode.new);
-      await window.api.writeFile(this.versionFiles()[0].path, newContent);
-      await window.api.commitTagPush(selected.path, versionName.new);
-    }
-
-    if (this.versionFiles()[0].type === FileType.GradleKotlin && versionName && versionCode) {
-      let newContent = this.versionFiles()[0].content.replace(
-        Regex.VersionNameKotlin,
-        versionName.new
-      );
-      newContent = newContent.replace(Regex.VersionCodeKotlin, versionCode.new);
-      await window.api.writeFile(this.versionFiles()[0].path, newContent);
+      await window.api.writeFile(file.path, newContent);
       await window.api.commitTagPush(selected.path, versionName.new);
     }
 
@@ -196,15 +183,14 @@ export class HomeComponent implements OnInit {
       this.versionFiles()[1].type === FileType.PackageLock &&
       version
     ) {
-      const newContent = this.versionFiles()[0].content.replace(Regex.VersionRegex, version.new);
+      const { packageContent, packageLockContent } = replacePackageVersion(
+        this.versionFiles()[0].content,
+        this.versionFiles()[1].content,
+        version.new
+      );
 
-      const parts = this.versionFiles()[1].content.split('"packages"');
-      parts[0] = parts[0].replace(Regex.VersionRegex, version.new);
-      parts[1] = parts[1].replace(Regex.VersionRegex, version.new);
-      const newContentPackageLock = parts.join('"packages"');
-
-      await window.api.writeFile(this.versionFiles()[0].path, newContent);
-      await window.api.writeFile(this.versionFiles()[1].path, newContentPackageLock);
+      await window.api.writeFile(this.versionFiles()[0].path, packageContent);
+      await window.api.writeFile(this.versionFiles()[1].path, packageLockContent);
 
       await window.api.commitTagPush(selected.path, version.new);
     }

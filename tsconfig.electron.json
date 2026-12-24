@@ -12,6 +12,7 @@
     "resolveJsonModule": false,
   },
   "files": [],
-  "include": ["src/electron"]
+  "include": ["src/electron"],
+  "exclude": ["src/electron/**/*.spec.ts"]
 }
   
