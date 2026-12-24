@@ -3,7 +3,7 @@ import { FolderPath } from './interfaces';
 import { fileOperations } from './files';
 import { gitOperations } from './git';
 import { GIT_MESSAGES, GIT_STATUS_CODES } from './constants';
-import { IpcChannel } from './enums';
+import { BumpType, IpcChannel } from './enums';
 
 export const setupIpcHandlers = (): void => {
   ipcMain.handle(IpcChannel.GetPaths, () => {
@@ -50,35 +50,43 @@ export const setupIpcHandlers = (): void => {
     return 'success';
   });
 
-  ipcMain.handle(IpcChannel.GetVersionFiles, (_event, folderPath: FolderPath) => {
-    return fileOperations.getVersionFiles(folderPath);
+  ipcMain.handle(IpcChannel.GetProjectVersions, (_event, projectPath: string) => {
+    return fileOperations.getProjectVersions(projectPath);
   });
 
-  ipcMain.handle(IpcChannel.WriteFile, (_event, filePath: string, content: string) => {
-    fileOperations.writeFile(filePath, content);
-    return 'success';
-  });
+  ipcMain.handle(
+    IpcChannel.BumpProject,
+    async (_event, projectPath: string, bumpType: BumpType) => {
+      try {
+        const newVersion = fileOperations.bumpProjectFiles(projectPath, bumpType);
+        await gitOperations.commitTagPush(projectPath, newVersion);
+        return { error: false };
+      } catch (error) {
+        return { error: true, message: (error as Error).message };
+      }
+    }
+  );
 
-  ipcMain.handle(IpcChannel.CommitTagPush, (_event, projectPath: string, version: string) => {
+  ipcMain.handle(IpcChannel.CommitTagPush, async (_event, projectPath: string, version: string) => {
     try {
-      gitOperations.commitTagPush(projectPath, version);
+      await gitOperations.commitTagPush(projectPath, version);
       return { error: false };
     } catch (error) {
       return { error: true, message: (error as Error).message };
     }
   });
 
-  ipcMain.handle(IpcChannel.GitStatus, (_event, projectPath: string) => {
+  ipcMain.handle(IpcChannel.GitStatus, async (_event, projectPath: string) => {
     try {
-      return gitOperations.getStatus(projectPath);
+      return await gitOperations.getStatus(projectPath);
     } catch {
       return GIT_STATUS_CODES.UNCOMMITTED_CHANGES;
     }
   });
 
-  ipcMain.handle(IpcChannel.RevertRelease, (_event, projectPath: string) => {
+  ipcMain.handle(IpcChannel.RevertRelease, async (_event, projectPath: string) => {
     try {
-      gitOperations.revertRelease(projectPath);
+      await gitOperations.revertRelease(projectPath);
       return { error: false };
     } catch (error) {
       return { error: true, message: (error as Error).message };

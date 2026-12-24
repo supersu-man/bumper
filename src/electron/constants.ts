@@ -14,7 +14,8 @@ export const WINDOW_CONFIG = {
 };
 
 export const GIT_MESSAGES = {
-  NO_GRADLE: 'Could not find build.gradle | build.gradle.kts | package.json | package_lock.json',
+  NO_GRADLE:
+    'Project is not supported. Could not find build.gradle, build.gradle.kts, or package.json',
   PATH_EXISTS: 'Path already exists',
   NO_FOLDER_SELECTED: 'No folder selected',
 };

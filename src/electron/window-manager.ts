@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron';
 import { WINDOW_CONFIG } from './constants';
+import { IpcChannel } from './enums';
 import { getAppUrl, getAssetUrl, resolveElectronPath } from './utility';
 
 export class WindowManager {
@@ -67,6 +68,6 @@ export class WindowManager {
   }
 
   static sendUpdateProgress(percent: number): void {
-    this.updateWindow?.webContents.send('updateProgess', percent);
+    this.updateWindow?.webContents.send(IpcChannel.UpdateProgress, percent);
   }
 }

@@ -6,8 +6,10 @@ export enum FileType {
 }
 
 export enum ProjectType {
-  Gradle = 'gradle',
-  Package = 'package',
+  Gradle = 'Gradle (build.gradle)',
+  GradleKotlin = 'Gradle Kotlin (build.gradle.kts)',
+  Package = 'Package (package.json)',
+  PackageWithLock = 'Package (package.json + package-lock.json)',
 }
 
 export enum BumpType {
@@ -20,10 +22,10 @@ export enum IpcChannel {
   GetPaths = 'getPaths',
   AddPath = 'addPath',
   DeletePath = 'deletePath',
-  GetVersionFiles = 'getVersionFiles',
-  WriteFile = 'writeFile',
+  GetProjectVersions = 'getProjectVersions',
+  BumpProject = 'bumpProject',
   GitStatus = 'gitStatus',
   CommitTagPush = 'commitTagPush',
   RevertRelease = 'revertRelease',
-  UpdateProgress = 'updateProgess',
+  UpdateProgress = 'updateProgress',
 }

@@ -1,4 +1,4 @@
-import { FileType, ProjectType } from './enums';
+import { BumpType, FileType, ProjectType } from './enums';
 
 export interface Version {
   current: string;
@@ -10,10 +10,6 @@ export interface FilePath {
   type: FileType;
 }
 
-export interface VersionFile extends FilePath {
-  content: string;
-}
-
 export interface FolderPath {
   path: string;
   name: string;
@@ -21,13 +17,26 @@ export interface FolderPath {
   files: FilePath[];
 }
 
+export interface ProjectVersions {
+  supported: boolean;
+  projectType?: ProjectType;
+  message?: string;
+  versionParts?: 2 | 3;
+  versionCode?: string;
+  versionName?: string;
+  version?: string;
+}
+
 export interface ElectronAPI {
   getPaths: () => Promise<FolderPath[]>;
   addPath: () => Promise<{ error: boolean; message?: string; folderPath?: FolderPath }>;
   deletePath: (projectPath: string) => Promise<string>;
 
-  getVersionFiles: (folderPath: FolderPath) => Promise<VersionFile[]>;
-  writeFile: (filePath: string, content: string) => Promise<string>;
+  getProjectVersions: (projectPath: string) => Promise<ProjectVersions>;
+  bumpProject: (
+    projectPath: string,
+    bumpType: BumpType
+  ) => Promise<{ error: boolean; message?: string }>;
 
   gitStatus: (projectPath: string) => Promise<number>;
   commitTagPush: (
@@ -37,4 +46,10 @@ export interface ElectronAPI {
   revertRelease: (projectPath: string) => Promise<{ error: boolean; message?: string }>;
 
   onUpdateProgress: (callback: (progress: number) => void) => void;
+}
+
+declare global {
+  interface Window {
+    api: ElectronAPI;
+  }
 }

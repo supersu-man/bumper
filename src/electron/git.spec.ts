@@ -1,51 +1,116 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockExecSync = vi.hoisted(() => vi.fn());
+const mockExecFile = vi.hoisted(() => vi.fn());
 
 vi.mock('child_process', () => ({
-  execSync: mockExecSync,
+  execFile: mockExecFile,
 }));
 
 import { gitOperations } from './git';
+
+type ExecFileCallback = (error: Error | null, result: { stdout: string; stderr: string }) => void;
+
+function mockGitResponses(responses: Array<{ stdout?: string; stderr?: string }>) {
+  for (const res of responses) {
+    mockExecFile.mockImplementationOnce(
+      (_cmd: string, _args: string[], _opts: unknown, cb: ExecFileCallback) => {
+        cb(null, { stdout: res.stdout ?? '', stderr: res.stderr ?? '' });
+      }
+    );
+  }
+}
 
 describe('gitOperations', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('returns 1 when working tree has uncommitted changes', () => {
-    mockExecSync.mockReturnValueOnce(' M package.json\n');
-    expect(gitOperations.getStatus('/repo')).toBe(1);
+  it('returns 1 when working tree has uncommitted changes', async () => {
+    mockGitResponses([{ stdout: ' M package.json\n' }]);
+    await expect(gitOperations.getStatus('/repo')).resolves.toBe(1);
   });
 
-  it('returns 2 when branch is not up to date', () => {
-    mockExecSync.mockReturnValueOnce('').mockReturnValueOnce('Your branch is behind');
-    expect(gitOperations.getStatus('/repo')).toBe(2);
+  it('returns 2 when branch is not up to date', async () => {
+    mockGitResponses([{ stdout: '' }, { stdout: 'Your branch is behind' }]);
+    await expect(gitOperations.getStatus('/repo')).resolves.toBe(2);
   });
 
-  it('returns 3 when push does not report up-to-date', () => {
-    mockExecSync
-      .mockReturnValueOnce('')
-      .mockReturnValueOnce('Your branch is up to date')
-      .mockReturnValueOnce('rejected');
-    expect(gitOperations.getStatus('/repo')).toBe(3);
+  it('returns 3 when push does not report up-to-date', async () => {
+    mockGitResponses([
+      { stdout: '' },
+      { stdout: 'Your branch is up to date' },
+      { stdout: '', stderr: 'rejected' },
+    ]);
+    await expect(gitOperations.getStatus('/repo')).resolves.toBe(3);
   });
 
-  it('returns 5 when clean, up to date, and pushable', () => {
-    mockExecSync
-      .mockReturnValueOnce('')
-      .mockReturnValueOnce('Your branch is up to date')
-      .mockReturnValueOnce('Everything up-to-date');
-    expect(gitOperations.getStatus('/repo')).toBe(5);
+  it('returns 5 when clean, up to date, and pushable', async () => {
+    mockGitResponses([
+      { stdout: '' },
+      { stdout: 'Your branch is up to date' },
+      { stdout: '', stderr: 'Everything up-to-date' },
+    ]);
+    await expect(gitOperations.getStatus('/repo')).resolves.toBe(5);
   });
 
-  it('runs git add, commit, tag, and push commands in commitTagPush', () => {
-    gitOperations.commitTagPush('/repo', '1.2.3');
+  it('runs git add, commit, tag, and push with argument arrays in commitTagPush', async () => {
+    mockGitResponses([{}, {}, {}, {}, {}]);
+    await gitOperations.commitTagPush('/repo', '1.2.3');
 
-    expect(mockExecSync).toHaveBeenNthCalledWith(1, 'git add -A', { cwd: '/repo' });
-    expect(mockExecSync).toHaveBeenNthCalledWith(2, 'git commit -m v1.2.3', { cwd: '/repo' });
-    expect(mockExecSync).toHaveBeenNthCalledWith(3, 'git tag v1.2.3', { cwd: '/repo' });
-    expect(mockExecSync).toHaveBeenNthCalledWith(4, 'git push', { cwd: '/repo' });
-    expect(mockExecSync).toHaveBeenNthCalledWith(5, 'git push --tags', { cwd: '/repo' });
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      1,
+      'git',
+      ['add', '-A'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      2,
+      'git',
+      ['commit', '-m', 'v1.2.3'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      3,
+      'git',
+      ['tag', 'v1.2.3'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      4,
+      'git',
+      ['push'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      5,
+      'git',
+      ['push', '--tags'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+  });
+
+  it('trims tag and commit message before reverting in revertRelease', async () => {
+    mockGitResponses([{ stdout: 'v1.2.3\n' }, { stdout: 'v1.2.3\n' }, {}, {}, {}, {}]);
+    await gitOperations.revertRelease('/repo');
+
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      3,
+      'git',
+      ['tag', '-d', 'v1.2.3'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      6,
+      'git',
+      ['push', '--force', 'origin'],
+      { cwd: '/repo' },
+      expect.any(Function)
+    );
   });
 });

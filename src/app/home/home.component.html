@@ -1,7 +1,9 @@
 <div class="h-full p-4">
   @if (selectedFolderPath()) {
-    <div class="grid">
-      <div class="col">Project type: {{ selectedFolderPath()?.type }}</div>
+    <div class="grid mb-2">
+      <div class="col">
+        Project type: {{ projectVersions()?.projectType ?? selectedFolderPath()?.type }}
+      </div>
     </div>
   }
   <div class="grid align-items-center mb-4">
@@ -60,24 +62,24 @@
       </div>
     </div>
   </div>
-  @if (versionFiles().length > 0) {
+  @if (projectVersions()?.supported) {
     <div class="grid justify-content-center mb-4">
       <div class="col-fixed">
         <p-selectButton
-          [options]="bumpOptions"
+          [options]="bumpOptions()"
           [ngModel]="selectedBumpOption()"
           (ngModelChange)="selectedBumpOption.set($event)"
           optionLabel="label"
           optionValue="value"
-          (onChange)="onPathChange(false)"
+          (onChange)="updatePreview()"
         />
       </div>
     </div>
     <div class="grid justify-content-center mb-4">
       <div class="col-fixed" style="width: 400px">
         @if (
-          versionFiles()[0].type === htmlTypes.FileType.Gradle ||
-          versionFiles()[0].type === htmlTypes.FileType.GradleKotlin
+          projectVersions()?.projectType === htmlTypes.ProjectType.Gradle ||
+          projectVersions()?.projectType === htmlTypes.ProjectType.GradleKotlin
         ) {
           <div class="grid">
             <div class="col-4">Version Code:</div>
@@ -93,11 +95,11 @@
           </div>
         }
         @if (
-          versionFiles()[0].type === htmlTypes.FileType.Package &&
-          versionFiles()[1].type === htmlTypes.FileType.PackageLock
+          projectVersions()?.projectType === htmlTypes.ProjectType.Package ||
+          projectVersions()?.projectType === htmlTypes.ProjectType.PackageWithLock
         ) {
           <div class="grid">
-            <div class="col-4">Version Code:</div>
+            <div class="col-4">Version:</div>
             <div class="col">{{ version()?.current }}</div>
             <div class="col">-></div>
             <div class="col">{{ version()?.new }}</div>
@@ -125,6 +127,10 @@
           [disabled]="repoStatus() !== 5"
         />
       </div>
+    </div>
+  } @else if (unsupportedMessage()) {
+    <div class="grid justify-content-center mt-5">
+      <div class="col-fixed text-center text-red-400">{{ unsupportedMessage() }}</div>
     </div>
   } @else {
     <div class="grid justify-content-center mt-5">

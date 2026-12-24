@@ -1,29 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { BumpType, FileType } from '../../electron/enums';
+import { BumpType, FileType } from './enums';
 import {
   bumpVersion,
   extractGradleVersions,
   extractPackageVersion,
+  getVersionPartsCount,
   replaceGradleVersions,
   replacePackageVersion,
 } from './version';
 
 describe('bumpVersion', () => {
-  it('bumps 3-part semver versions for major, minor, and patch', () => {
+  it('bumps 3-part numeric versions for major, minor, and patch', () => {
     expect(bumpVersion('1.2.3', BumpType.Major)).toBe('2.0.0');
     expect(bumpVersion('1.2.3', BumpType.Minor)).toBe('1.3.0');
     expect(bumpVersion('1.2.3', BumpType.Patch)).toBe('1.2.4');
   });
 
-  it('bumps 2-part versions for major, minor, and patch', () => {
+  it('bumps 2-part numeric versions for major, minor, and patch', () => {
     expect(bumpVersion('2.5', BumpType.Major)).toBe('3.0');
     expect(bumpVersion('2.5', BumpType.Minor)).toBe('2.6');
     expect(bumpVersion('2.5', BumpType.Patch)).toBe('2.6');
   });
 
-  it('returns empty string for unsupported version formats', () => {
+  it('rejects pre-release/non-numeric and unsupported version formats', () => {
     expect(bumpVersion('1', BumpType.Patch)).toBe('');
     expect(bumpVersion('1.2.3.4', BumpType.Minor)).toBe('');
+    expect(bumpVersion('1.2.3-beta.1', BumpType.Minor)).toBe('');
+    expect(getVersionPartsCount('1.2')).toBe(2);
+    expect(getVersionPartsCount('1.2.3')).toBe(3);
+    expect(getVersionPartsCount('1.2.3-beta')).toBeNull();
   });
 });
 
@@ -68,6 +73,18 @@ describe('Gradle version parsing and replacement', () => {
     expect(updated).toContain('versionName = "2.2"');
   });
 
+  it('rejects non-numeric Gradle versionName such as beta', () => {
+    const gradleBeta = `
+      android {
+        defaultConfig {
+          versionCode 10
+          versionName "2.1.0-beta"
+        }
+      }
+    `;
+    expect(extractGradleVersions(gradleBeta, FileType.Gradle)).toBeNull();
+  });
+
   it('returns null when Gradle version fields are missing', () => {
     expect(extractGradleVersions('android {}', FileType.Gradle)).toBeNull();
   });
@@ -81,9 +98,23 @@ describe('Package version parsing and replacement', () => {
 
     expect(extractPackageVersion(pkg)).toBe('2.3.0');
 
-    const { packageContent, packageLockContent } = replacePackageVersion(pkg, lock, '2.4.0');
+    const { packageContent, packageLockContent } = replacePackageVersion(pkg, '2.4.0', lock);
     expect(packageContent).toContain('"version": "2.4.0"');
-    expect(packageLockContent.match(/"version": "2\.4\.0"/g)).toHaveLength(2);
+    expect(packageLockContent?.match(/"version": "2\.4\.0"/g)).toHaveLength(2);
+  });
+
+  it('extracts and replaces package.json without package-lock.json', () => {
+    const pkg = '{\n  "name": "bumper",\n  "version": "1.2"\n}';
+
+    expect(extractPackageVersion(pkg)).toBe('1.2');
+
+    const { packageContent, packageLockContent } = replacePackageVersion(pkg, '1.3');
+    expect(packageContent).toContain('"version": "1.3"');
+    expect(packageLockContent).toBeUndefined();
+  });
+
+  it('rejects pre-release/beta versions in package.json', () => {
+    expect(extractPackageVersion('{"name": "bumper", "version": "1.2.3-beta"}')).toBeNull();
   });
 
   it('returns null when package.json has no matching version', () => {
