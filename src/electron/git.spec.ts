@@ -113,4 +113,59 @@ describe('gitOperations', () => {
       expect.any(Function)
     );
   });
+
+  it('returns global git user info when no project path is provided', async () => {
+    mockGitResponses([{ stdout: 'Jane Doe\n' }, { stdout: 'jane@example.com\n' }]);
+
+    await expect(gitOperations.getGitInfo()).resolves.toEqual({
+      userName: 'Jane Doe',
+      userEmail: 'jane@example.com',
+    });
+
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      1,
+      'git',
+      ['config', '--global', 'user.name'],
+      { encoding: 'utf8' },
+      expect.any(Function)
+    );
+    expect(mockExecFile).toHaveBeenNthCalledWith(
+      2,
+      'git',
+      ['config', '--global', 'user.email'],
+      { encoding: 'utf8' },
+      expect.any(Function)
+    );
+  });
+
+  it('returns repo git info when project path is provided and handles missing values', async () => {
+    mockExecFile
+      .mockImplementationOnce(
+        (_cmd: string, _args: string[], _opts: unknown, cb: ExecFileCallback) => {
+          cb(null, { stdout: 'John Smith\n', stderr: '' });
+        }
+      )
+      .mockImplementationOnce(
+        (_cmd: string, _args: string[], _opts: unknown, cb: ExecFileCallback) => {
+          cb(new Error('not set'), { stdout: '', stderr: '' });
+        }
+      )
+      .mockImplementationOnce(
+        (_cmd: string, _args: string[], _opts: unknown, cb: ExecFileCallback) => {
+          cb(null, { stdout: 'main\n', stderr: '' });
+        }
+      )
+      .mockImplementationOnce(
+        (_cmd: string, _args: string[], _opts: unknown, cb: ExecFileCallback) => {
+          cb(null, { stdout: 'https://github.com/user/repo.git\n', stderr: '' });
+        }
+      );
+
+    await expect(gitOperations.getGitInfo('/repo')).resolves.toEqual({
+      userName: 'John Smith',
+      userEmail: undefined,
+      branch: 'main',
+      remoteUrl: 'https://github.com/user/repo.git',
+    });
+  });
 });

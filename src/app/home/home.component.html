@@ -1,140 +1,199 @@
-<div class="h-full p-4">
-  @if (selectedFolderPath()) {
-    <div class="grid mb-2">
-      <div class="col">
-        Project type: {{ projectVersions()?.projectType ?? selectedFolderPath()?.type }}
-      </div>
-    </div>
-  }
-  <div class="grid align-items-center mb-4">
-    <div class="col">
-      <p-autoComplete
-        [readonly]="true"
-        styleClass="w-full"
-        optionLabel="path"
-        [dropdown]="true"
-        [ngModel]="selectedFolderPath()"
-        (ngModelChange)="selectedFolderPath.set($event)"
-        [suggestions]="folderPaths()"
-        (completeMethod)="getProjectPaths()"
-        placeholder="Select a project path"
-        (onSelect)="selectedBumpOption.set(htmlTypes.BumpType.Minor); onPathChange()"
-      />
-    </div>
+<div class="grid grid-nogutter h-full flex-nowrap">
+  <div class="col p-4 overflow-y-auto" style="min-width: 480px">
     @if (selectedFolderPath()) {
-      <div class="col-fixed">
-        <p-button icon="pi pi-trash" (click)="deleteProjectPath()" severity="danger" />
+      <div class="grid mb-2">
+        <div class="col">
+          Project type: {{ projectVersions()?.projectType ?? selectedFolderPath()?.type }}
+        </div>
       </div>
     }
-    <div class="col-fixed">
-      <p-button icon="pi pi-plus" (click)="openProjectDialog()" />
-    </div>
-  </div>
-  <div class="grid text-center mb-4">
-    <div class="col-4">
-      <div>No uncommitted changes</div>
-      <div class="mt-3">
-        @if (repoStatus() > 1) {
-          <i class="pi pi-check"></i>
-        } @else if (repoStatus() === 1) {
-          <i class="pi pi-times"></i>
-        }
+    <div class="grid align-items-center mb-4">
+      <div class="col">
+        <p-autoComplete
+          [readonly]="true"
+          styleClass="w-full"
+          optionLabel="path"
+          [dropdown]="true"
+          [ngModel]="selectedFolderPath()"
+          (ngModelChange)="selectedFolderPath.set($event)"
+          [suggestions]="folderPaths()"
+          (completeMethod)="getProjectPaths()"
+          placeholder="Select a project path"
+          (onSelect)="selectedBumpOption.set(htmlTypes.BumpType.Minor); onPathChange()"
+        />
       </div>
-    </div>
-    <div class="col-4">
-      <div>Branch up to date with remote</div>
-      <div class="mt-3">
-        @if (repoStatus() > 2) {
-          <i class="pi pi-check"></i>
-        } @else if (repoStatus() === 2) {
-          <i class="pi pi-times"></i>
-        }
-      </div>
-    </div>
-    <div class="col-4">
-      <div>Permissions to push</div>
-      <div class="mt-3">
-        @if (repoStatus() > 3) {
-          <i class="pi pi-check"></i>
-        } @else if (repoStatus() === 3) {
-          <i class="pi pi-times"></i>
-        }
-      </div>
-    </div>
-  </div>
-  @if (projectVersions()?.supported) {
-    <div class="grid justify-content-center mb-4">
+      @if (selectedFolderPath()) {
+        <div class="col-fixed">
+          <p-button icon="pi pi-trash" (click)="deleteProjectPath()" severity="danger" />
+        </div>
+      }
       <div class="col-fixed">
-        <p-selectButton
-          [options]="bumpOptions()"
-          [ngModel]="selectedBumpOption()"
-          (ngModelChange)="selectedBumpOption.set($event)"
-          optionLabel="label"
-          optionValue="value"
-          (onChange)="updatePreview()"
-        />
+        <p-button icon="pi pi-plus" (click)="openProjectDialog()" />
       </div>
     </div>
-    <div class="grid justify-content-center mb-4">
-      <div class="col-fixed" style="width: 400px">
-        @if (
-          projectVersions()?.projectType === htmlTypes.ProjectType.Gradle ||
-          projectVersions()?.projectType === htmlTypes.ProjectType.GradleKotlin
-        ) {
-          <div class="grid">
-            <div class="col-4">Version Code:</div>
-            <div class="col">{{ versionCode()?.current }}</div>
-            <div class="col">-></div>
-            <div class="col">{{ versionCode()?.new }}</div>
+    <div class="grid text-center mb-4">
+      <div class="col-4">
+        <div>No uncommitted changes</div>
+        <div class="mt-3">
+          @if (repoStatus() > 1) {
+            <i class="pi pi-check"></i>
+          } @else if (repoStatus() === 1) {
+            <i class="pi pi-times"></i>
+          }
+        </div>
+      </div>
+      <div class="col-4">
+        <div>Branch up to date with remote</div>
+        <div class="mt-3">
+          @if (repoStatus() > 2) {
+            <i class="pi pi-check"></i>
+          } @else if (repoStatus() === 2) {
+            <i class="pi pi-times"></i>
+          }
+        </div>
+      </div>
+      <div class="col-4">
+        <div>Permissions to push</div>
+        <div class="mt-3">
+          @if (repoStatus() > 3) {
+            <i class="pi pi-check"></i>
+          } @else if (repoStatus() === 3) {
+            <i class="pi pi-times"></i>
+          }
+        </div>
+      </div>
+    </div>
+    @if (projectVersions()?.supported) {
+      <div class="grid justify-content-center mb-4">
+        <div class="col-fixed">
+          <p-selectButton
+            [options]="bumpOptions()"
+            [ngModel]="selectedBumpOption()"
+            (ngModelChange)="selectedBumpOption.set($event)"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="updatePreview()"
+          />
+        </div>
+      </div>
+      <div class="grid justify-content-center mb-4">
+        <div class="col-fixed" style="width: 400px">
+          @if (
+            projectVersions()?.projectType === htmlTypes.ProjectType.Gradle ||
+            projectVersions()?.projectType === htmlTypes.ProjectType.GradleKotlin
+          ) {
+            <div class="grid">
+              <div class="col-4">Version Code:</div>
+              <div class="col">{{ versionCode()?.current }}</div>
+              <div class="col">-></div>
+              <div class="col">{{ versionCode()?.new }}</div>
+            </div>
+            <div class="grid">
+              <div class="col-4">Version Name:</div>
+              <div class="col">{{ versionName()?.current }}</div>
+              <div class="col">-></div>
+              <div class="col">{{ versionName()?.new }}</div>
+            </div>
+          }
+          @if (
+            projectVersions()?.projectType === htmlTypes.ProjectType.Package ||
+            projectVersions()?.projectType === htmlTypes.ProjectType.PackageWithLock
+          ) {
+            <div class="grid">
+              <div class="col-4">Version:</div>
+              <div class="col">{{ version()?.current }}</div>
+              <div class="col">-></div>
+              <div class="col">{{ version()?.new }}</div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="grid justify-content-center mb-8">
+        <div class="col-fixed" style="width: 200px">
+          <p-button
+            label="Bump"
+            [fluid]="true"
+            (click)="bumpProject()"
+            [disabled]="repoStatus() !== 5"
+          />
+        </div>
+      </div>
+      <div class="grid justify-content-center">
+        <div class="col-fixed" style="width: 200px">
+          <p-button
+            severity="danger"
+            label="Revert Previous"
+            [fluid]="true"
+            (click)="revert()"
+            [disabled]="repoStatus() !== 5"
+          />
+        </div>
+      </div>
+    } @else if (unsupportedMessage()) {
+      <div class="grid justify-content-center mt-5">
+        <div class="col-fixed text-center text-red-400">{{ unsupportedMessage() }}</div>
+      </div>
+    } @else {
+      <div class="grid justify-content-center mt-5">
+        <div class="col-fixed">Add/Select a project</div>
+      </div>
+    }
+  </div>
+
+  <aside
+    class="col-fixed p-4 border-left-1 surface-border surface-ground overflow-y-auto flex flex-column gap-5"
+    style="width: 20%; min-width: 230px; max-width: 320px"
+  >
+    <section>
+      <div
+        class="text-xs font-semibold uppercase text-color-secondary mb-3 flex align-items-center gap-2"
+      >
+        <i class="pi pi-code text-xs"></i>
+        <span>Git Commit Info</span>
+      </div>
+      <div class="flex flex-column gap-3 text-sm">
+        <div>
+          <div class="text-color-secondary text-xs mb-1">Author</div>
+          <div class="text-color" style="word-break: break-word">
+            {{ gitInfo()?.userName || 'Not configured' }}
           </div>
-          <div class="grid">
-            <div class="col-4">Version Name:</div>
-            <div class="col">{{ versionName()?.current }}</div>
-            <div class="col">-></div>
-            <div class="col">{{ versionName()?.new }}</div>
+        </div>
+        <div>
+          <div class="text-color-secondary text-xs mb-1">Email</div>
+          <div class="text-color" style="word-break: break-word">
+            {{ gitInfo()?.userEmail || 'Not configured' }}
+          </div>
+        </div>
+        @if (selectedFolderPath()) {
+          <div>
+            <div class="text-color-secondary text-xs mb-1">Branch</div>
+            <div class="text-color" style="word-break: break-word">
+              {{ gitInfo()?.branch || 'Unknown' }}
+            </div>
+          </div>
+          <div>
+            <div class="text-color-secondary text-xs mb-1">Remote (origin)</div>
+            <div class="text-color" style="word-break: break-word">
+              {{ gitInfo()?.remoteUrl || 'Not configured' }}
+            </div>
           </div>
         }
-        @if (
-          projectVersions()?.projectType === htmlTypes.ProjectType.Package ||
-          projectVersions()?.projectType === htmlTypes.ProjectType.PackageWithLock
-        ) {
-          <div class="grid">
-            <div class="col-4">Version:</div>
-            <div class="col">{{ version()?.current }}</div>
-            <div class="col">-></div>
-            <div class="col">{{ version()?.new }}</div>
-          </div>
-        }
       </div>
-    </div>
-    <div class="grid justify-content-center mb-8">
-      <div class="col-fixed" style="width: 200px">
-        <p-button
-          label="Bump"
-          [fluid]="true"
-          (click)="bumpProject()"
-          [disabled]="repoStatus() !== 5"
-        />
+    </section>
+
+    <section>
+      <div
+        class="text-xs font-semibold uppercase text-color-secondary mb-3 flex align-items-center gap-2"
+      >
+        <i class="pi pi-info-circle text-xs"></i>
+        <span>What Bump Does</span>
       </div>
-    </div>
-    <div class="grid justify-content-center">
-      <div class="col-fixed" style="width: 200px">
-        <p-button
-          severity="danger"
-          label="Revert Previous"
-          [fluid]="true"
-          (click)="revert()"
-          [disabled]="repoStatus() !== 5"
-        />
-      </div>
-    </div>
-  } @else if (unsupportedMessage()) {
-    <div class="grid justify-content-center mt-5">
-      <div class="col-fixed text-center text-red-400">{{ unsupportedMessage() }}</div>
-    </div>
-  } @else {
-    <div class="grid justify-content-center mt-5">
-      <div class="col-fixed">Add/Select a project</div>
-    </div>
-  }
+      <ul class="m-0 pl-3 text-color-secondary text-sm line-height-3 flex flex-column gap-2">
+        <li>Updates version numbers in your project files.</li>
+        <li>Stages all changes and creates a commit named <code>v&lt;version&gt;</code>.</li>
+        <li>Creates a matching git tag <code>v&lt;version&gt;</code>.</li>
+        <li>Pushes both the commit and tag to the remote repository.</li>
+      </ul>
+    </section>
+  </aside>
 </div>

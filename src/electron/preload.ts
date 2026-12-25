@@ -11,6 +11,7 @@ const IPC_CHANNEL: { [K in keyof typeof IpcChannel]: `${(typeof IpcChannel)[K]}`
   GetProjectVersions: 'getProjectVersions',
   BumpProject: 'bumpProject',
   GitStatus: 'gitStatus',
+  GitInfo: 'gitInfo',
   CommitTagPush: 'commitTagPush',
   RevertRelease: 'revertRelease',
   UpdateProgress: 'updateProgress',
@@ -25,6 +26,7 @@ const api: ElectronAPI = {
   bumpProject: (projectPath: string, bumpType: BumpType) =>
     ipcRenderer.invoke(IPC_CHANNEL.BumpProject, projectPath, bumpType),
   gitStatus: (projectPath: string) => ipcRenderer.invoke(IPC_CHANNEL.GitStatus, projectPath),
+  gitInfo: (projectPath?: string) => ipcRenderer.invoke(IPC_CHANNEL.GitInfo, projectPath),
   commitTagPush: (projectPath: string, version: string) =>
     ipcRenderer.invoke(IPC_CHANNEL.CommitTagPush, projectPath, version),
   revertRelease: (projectPath: string) =>

@@ -25,6 +25,7 @@ export enum IpcChannel {
   GetProjectVersions = 'getProjectVersions',
   BumpProject = 'bumpProject',
   GitStatus = 'gitStatus',
+  GitInfo = 'gitInfo',
   CommitTagPush = 'commitTagPush',
   RevertRelease = 'revertRelease',
   UpdateProgress = 'updateProgress',

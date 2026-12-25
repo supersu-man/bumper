@@ -61,7 +61,12 @@ describe('fileOperations', () => {
       name: 'android-app',
       path: '/android-app',
       type: ProjectType.GradleKotlin,
-      files: [{ path: path.join('/android-app', 'app', FileType.GradleKotlin), type: FileType.GradleKotlin }],
+      files: [
+        {
+          path: path.join('/android-app', 'app', FileType.GradleKotlin),
+          type: FileType.GradleKotlin,
+        },
+      ],
     });
   });
 

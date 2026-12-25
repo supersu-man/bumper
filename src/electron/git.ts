@@ -1,7 +1,19 @@
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { GitInfo } from './interfaces';
 
 const execFileAsync = promisify(execFile);
+
+const runGitValue = async (args: string[], cwd?: string): Promise<string | undefined> => {
+  try {
+    const options = cwd ? { cwd, encoding: 'utf8' as const } : { encoding: 'utf8' as const };
+    const { stdout } = await execFileAsync('git', args, options);
+    const trimmed = stdout.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 export const gitOperations = {
   getStatus: async (projectPath: string): Promise<number> => {
@@ -25,6 +37,25 @@ export const gitOperations = {
     if (!pushOutput.includes('Everything up-to-date')) return 3;
 
     return 5;
+  },
+
+  getGitInfo: async (projectPath?: string): Promise<GitInfo> => {
+    if (!projectPath) {
+      const [userName, userEmail] = await Promise.all([
+        runGitValue(['config', '--global', 'user.name']),
+        runGitValue(['config', '--global', 'user.email']),
+      ]);
+      return { userName, userEmail };
+    }
+
+    const [userName, userEmail, branch, remoteUrl] = await Promise.all([
+      runGitValue(['config', 'user.name'], projectPath),
+      runGitValue(['config', 'user.email'], projectPath),
+      runGitValue(['rev-parse', '--abbrev-ref', 'HEAD'], projectPath),
+      runGitValue(['remote', 'get-url', 'origin'], projectPath),
+    ]);
+
+    return { userName, userEmail, branch, remoteUrl };
   },
 
   commitTagPush: async (projectPath: string, version: string): Promise<void> => {

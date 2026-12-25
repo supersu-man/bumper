@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MessageService } from 'primeng/api';
 import { BumpType, ProjectType } from '../../electron/enums';
-import { FolderPath, ProjectVersions, Version } from '../../electron/interfaces';
+import { FolderPath, GitInfo, ProjectVersions, Version } from '../../electron/interfaces';
 import { bumpVersion } from '../../electron/version';
 
 @Component({
@@ -42,12 +42,19 @@ export class HomeComponent implements OnInit {
 
   selectedBumpOption = signal(BumpType.Minor);
   repoStatus = signal(0);
+  gitInfo = signal<GitInfo | undefined>(undefined);
 
   private readonly messageService = inject(MessageService);
 
   ngOnInit(): void {
     this.getProjectPaths();
+    this.loadGitInfo();
   }
+
+  loadGitInfo = async (projectPath?: string) => {
+    const info = await window.api.gitInfo(projectPath);
+    this.gitInfo.set(info);
+  };
 
   getProjectPaths = async () => {
     const paths = await window.api.getPaths();
@@ -65,6 +72,7 @@ export class HomeComponent implements OnInit {
     this.versionName.set(undefined);
     this.version.set(undefined);
     this.repoStatus.set(0);
+    this.loadGitInfo();
     this.getProjectPaths();
   };
 
@@ -91,7 +99,10 @@ export class HomeComponent implements OnInit {
     this.projectVersions.set(result);
 
     if (checkStatus) {
-      const gitStatus = await window.api.gitStatus(selected.path);
+      const [gitStatus] = await Promise.all([
+        window.api.gitStatus(selected.path),
+        this.loadGitInfo(selected.path),
+      ]);
       this.repoStatus.set(gitStatus);
     }
 

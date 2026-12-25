@@ -27,6 +27,13 @@ export interface ProjectVersions {
   version?: string;
 }
 
+export interface GitInfo {
+  userName?: string;
+  userEmail?: string;
+  branch?: string;
+  remoteUrl?: string;
+}
+
 export interface ElectronAPI {
   getPaths: () => Promise<FolderPath[]>;
   addPath: () => Promise<{ error: boolean; message?: string; folderPath?: FolderPath }>;
@@ -39,6 +46,7 @@ export interface ElectronAPI {
   ) => Promise<{ error: boolean; message?: string }>;
 
   gitStatus: (projectPath: string) => Promise<number>;
+  gitInfo: (projectPath?: string) => Promise<GitInfo>;
   commitTagPush: (
     projectPath: string,
     version: string

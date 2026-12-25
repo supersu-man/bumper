@@ -84,6 +84,14 @@ export const setupIpcHandlers = (): void => {
     }
   });
 
+  ipcMain.handle(IpcChannel.GitInfo, async (_event, projectPath?: string) => {
+    try {
+      return await gitOperations.getGitInfo(projectPath);
+    } catch {
+      return {};
+    }
+  });
+
   ipcMain.handle(IpcChannel.RevertRelease, async (_event, projectPath: string) => {
     try {
       await gitOperations.revertRelease(projectPath);
