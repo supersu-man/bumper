@@ -1,5 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { ElectronService } from '../services/electron.service';
 
 @Component({
   selector: 'app-update-window',
@@ -8,13 +9,15 @@ import { ProgressBarModule } from 'primeng/progressbar';
   styles: ``,
 })
 export class UpdateWindowComponent implements OnInit {
+  private readonly electronService = inject(ElectronService);
+  private readonly destroyRef = inject(DestroyRef);
+
   progress = signal(0);
 
-  constructor() {}
-
   ngOnInit(): void {
-    window.api.onUpdateProgress((progress: number) => {
+    const unsubscribe = this.electronService.onUpdateProgress((progress: number) => {
       this.progress.set(parseFloat(progress.toFixed(2)));
     });
+    this.destroyRef.onDestroy(unsubscribe);
   }
 }

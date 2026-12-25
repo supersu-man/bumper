@@ -5,8 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MessageService } from 'primeng/api';
 import { BumpType, ProjectType } from '../../electron/enums';
+import { GIT_STATUS_CODES } from '../../electron/constants';
 import { FolderPath, GitInfo, ProjectVersions, Version } from '../../electron/interfaces';
 import { bumpVersion } from '../../electron/version';
+import { ElectronService } from '../services/electron.service';
 
 @Component({
   selector: 'app-home',
@@ -27,6 +29,7 @@ export class HomeComponent implements OnInit {
   htmlTypes = {
     ProjectType: ProjectType,
     BumpType: BumpType,
+    GitStatus: GIT_STATUS_CODES,
   };
 
   bumpOptions = computed(() => {
@@ -45,6 +48,7 @@ export class HomeComponent implements OnInit {
   gitInfo = signal<GitInfo | undefined>(undefined);
 
   private readonly messageService = inject(MessageService);
+  private readonly electronService = inject(ElectronService);
 
   ngOnInit(): void {
     this.getProjectPaths();
@@ -52,19 +56,19 @@ export class HomeComponent implements OnInit {
   }
 
   loadGitInfo = async (projectPath?: string) => {
-    const info = await window.api.gitInfo(projectPath);
+    const info = await this.electronService.gitInfo(projectPath);
     this.gitInfo.set(info);
   };
 
   getProjectPaths = async () => {
-    const paths = await window.api.getPaths();
+    const paths = await this.electronService.getPaths();
     this.folderPaths.set(paths);
   };
 
   deleteProjectPath = async () => {
     const selected = this.selectedFolderPath();
     if (!selected) return;
-    await window.api.deletePath(selected.path);
+    await this.electronService.deletePath(selected.path);
     this.selectedFolderPath.set(undefined);
     this.projectVersions.set(undefined);
     this.unsupportedMessage.set(undefined);
@@ -77,7 +81,7 @@ export class HomeComponent implements OnInit {
   };
 
   openProjectDialog = async () => {
-    const result = await window.api.addPath();
+    const result = await this.electronService.addPath();
     if (result.error) {
       return this.messageService.add({
         severity: 'error',
@@ -95,12 +99,12 @@ export class HomeComponent implements OnInit {
     const selected = this.selectedFolderPath();
     if (!selected) return;
 
-    const result = await window.api.getProjectVersions(selected.path);
+    const result = await this.electronService.getProjectVersions(selected.path);
     this.projectVersions.set(result);
 
     if (checkStatus) {
       const [gitStatus] = await Promise.all([
-        window.api.gitStatus(selected.path),
+        this.electronService.gitStatus(selected.path),
         this.loadGitInfo(selected.path),
       ]);
       this.repoStatus.set(gitStatus);
@@ -167,7 +171,7 @@ export class HomeComponent implements OnInit {
   revert = async () => {
     const selected = this.selectedFolderPath();
     if (!selected) return;
-    const result = await window.api.revertRelease(selected.path);
+    const result = await this.electronService.revertRelease(selected.path);
     if (result.error) {
       this.messageService.add({
         severity: 'error',
@@ -181,7 +185,7 @@ export class HomeComponent implements OnInit {
     const selected = this.selectedFolderPath();
     if (!selected || !this.projectVersions()?.supported) return;
 
-    const result = await window.api.bumpProject(selected.path, this.selectedBumpOption());
+    const result = await this.electronService.bumpProject(selected.path, this.selectedBumpOption());
     if (result.error) {
       this.messageService.add({
         severity: 'error',

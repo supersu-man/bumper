@@ -53,7 +53,7 @@ export interface ElectronAPI {
   ) => Promise<{ error: boolean; message?: string }>;
   revertRelease: (projectPath: string) => Promise<{ error: boolean; message?: string }>;
 
-  onUpdateProgress: (callback: (progress: number) => void) => void;
+  onUpdateProgress: (callback: (progress: number) => void) => () => void;
 }
 
 declare global {
